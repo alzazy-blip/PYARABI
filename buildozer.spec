@@ -49,3 +49,5 @@ log_level = 2
 
 # تعطيل تحذير العمل كـ root أثناء البناء في Google Colab
 warn_on_root = 0
+
+android.build_tools = 35.0.0
