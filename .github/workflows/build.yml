@@ -1,25 +1,54 @@
 name: Build PYArabi APK
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-22.04
     steps:
-      - name: سحب ملفات مشروع PYعربي
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: تصنيع ملف التطبيق APK بالأداة الرسمية
-        uses: ArtemSBulgakov/buildozer-action@v2
-        id: buildozer
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          command: buildozer -v android debug
-          buildozer_version: stable
+          python-version: '3.10'
 
-      - name: رفع ملف APK جاهز للتحميل
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev ccache lld
+          pip install --upgrade pip setuptools wheel
+          pip install buildozer==1.5.0 cython==0.29.36 virtualenv
+
+      - name: Setup Android SDK and aidl
+        run: |
+          yes | buildozer android update || true
+          SDK_MANAGER="$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+          if [ -f "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "build-tools;34.0.0" "platforms;android-33"
+          fi
+          AIDL_PATH=$(find "$HOME/.buildozer" -name "aidl" | head -n 1)
+          if [ -n "$AIDL_PATH" ]; then
+            echo "$(dirname "$AIDL_PATH")" >> $GITHUB_PATH
+          fi
+
+      - name: Build APK
+        run: |
+          yes | buildozer -v android debug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PYArabi-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
