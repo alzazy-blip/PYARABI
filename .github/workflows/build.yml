@@ -1,5 +1,4 @@
-defaults:
-  name: Build PYArabi APK
+name: Build PYArabi APK
 
 on:
   workflow_dispatch:
