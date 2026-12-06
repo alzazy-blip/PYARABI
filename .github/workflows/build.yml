@@ -30,15 +30,14 @@ jobs:
           python3 -m py_compile engine.py main.py
 
       - name: استعادة الكاش المحفوظ لأدوات الأندرويد
-        id: cache-buildozer
         uses: actions/cache/restore@v4
         with:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v4-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v5-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-v4-
+            buildozer-v5-
 
       - name: تثبيت اعتماديات النظام وأداة Buildozer
         run: |
@@ -70,7 +69,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v4-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
+          key: buildozer-v5-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
 
       - name: رفع ملف APK جاهز للتحميل
         uses: actions/upload-artifact@v4
