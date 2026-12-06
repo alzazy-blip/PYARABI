@@ -1,4 +1,4 @@
-# main.py - واجهة تطبيق PYعربي للأندرويد
+# main.py - واجهة تطبيق PYعربي مع محرر عربي متصل (RTL)
 
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
@@ -13,15 +13,44 @@ import sys
 from engine import محلل_PYعربي, منفذ_PYعربي
 
 def ضبط_العربي(نص):
-    نص_متصل = arabic_reshaper.reshape(str(نص))
-    return get_display(نص_متصل)
+    if not نص:
+        return ""
+    # معالجة كل سطر على حدة للحفاظ على ترتيب الأسطر
+    الأسطر = str(نص).split('\n')
+    أسطر_مضبوطة = [get_display(arabic_reshaper.reshape(سطر)) for سطر in الأسطر]
+    return '\n'.join(أسطر_مضبوطة)
+
+class محرر_كود_عربي(TextInput):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.النص_الحقيقي = kwargs.get('text', '')
+        self.تحديث_العرض()
+
+    def تحديث_العرض(self):
+        # عرض النص مشبكاً ومن اليمين لليسار على الشاشة
+        self.text = ضبط_العربي(self.النص_الحقيقي)
+        # وضع المؤشر في بداية السطر (اليمين)
+        self.cursor = (0, len(self.النص_الحقيقي.split('\n')) - 1)
+
+    def insert_text(self, substring, from_undo=False):
+        # إضافة الحرف الجديد للنص الأصلي ثم إعادة رسم الشاشة بالعربي المتصل
+        self.النص_الحقيقي += substring
+        self.تحديث_العرض()
+
+    def do_backspace(self, from_undo=False, mode='bkspc'):
+        # حذف آخر حرف من النص الأصلي ثم إعادة رسم الشاشة
+        if self.النص_الحقيقي:
+            self.النص_الحقيقي = self.النص_الحقيقي[:-1]
+            self.تحديث_العرض()
 
 class تطبيق_PYعربي(App):
     def build(self):
         التخطيط = BoxLayout(orientation='vertical', padding=12, spacing=10)
 
-        self.محرر_الكود = TextInput(
-            text='كائن البطل\n    الصحة = 100\nنهاية\nاطبع البطل.الصحة',
+        كود_البداية = 'كائن البطل\n    الصحة = 100\nنهاية\nاطبع البطل.الصحة'
+
+        self.محرر_الكود = محرر_كود_عربي(
+            text=كود_البداية,
             font_name='NotoSansArabic.ttf',
             font_size=20,
             halign='right',
@@ -51,7 +80,8 @@ class تطبيق_PYعربي(App):
         return التخطيط
 
     def تشغيل_البرنامج(self, instance):
-        الكود = self.محرر_الكود.text
+        # إرسال النص الأصلي السليم (غير المعكوس) إلى محرك اللغة
+        الكود = self.محرر_الكود.النص_الحقيقي
         مخرجات_قديمة = sys.stdout
         sys.stdout = التقاط = io.StringIO()
 
