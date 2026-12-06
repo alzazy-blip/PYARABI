@@ -7,21 +7,77 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
 
     steps:
       - name: سحب ملفات مشروع PYعربي
         uses: actions/checkout@v4
 
-      - name: تصنيع ملف التطبيق APK تلقائياً
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
+      - name: تثبيت بايثون 3.11 المستقر
+        uses: actions/setup-python@v5
         with:
-          command: buildozer -v android debug
-          buildozer_version: stable
+          python-version: '3.11'
+
+      - name: تفعيل Java 17 الرسمي
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: استعادة الكاش المحفوظ لأدوات الأندرويد
+        id: cache-buildozer
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-ubuntu24-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-ubuntu24-
+
+      - name: تثبيت اعتماديات النظام الحديثة وأداة Buildozer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev ccache lld
+          pip install --upgrade pip
+          pip install --upgrade buildozer 'cython<3.0' virtualenv setuptools
+
+      - name: تجهيز أدوات الأندرويد وربط aidl مع إعادة المحاولة عند انقطاع الشبكة
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          command: |
+            yes | buildozer android update || true
+            SDK_MANAGER="$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+            if [ -f "$SDK_MANAGER" ]; then
+              yes | "$SDK_MANAGER" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "build-tools;34.0.0" "platforms;android-33"
+            fi
+            AIDL_PATH=$(find "$HOME/.buildozer" -name "aidl" | head -n 1)
+            if [ -n "$AIDL_PATH" ]; then
+              echo "$(dirname "$AIDL_PATH")" >> $GITHUB_PATH
+            fi
+
+      - name: تصنيع ملف التطبيق APK مع إعادة المحاولة التلقائية
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 25
+          max_attempts: 2
+          command: |
+            yes | buildozer -v android debug
+
+      - name: حفظ الكاش إجبارياً لتسريع البناء القادم
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-ubuntu24-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
 
       - name: رفع ملف APK جاهز للتحميل
         uses: actions/upload-artifact@v4
         with:
           name: PYArabi-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
