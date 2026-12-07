@@ -1,53 +1,34 @@
 [app]
 
-# اسم التطبيق الظاهر على الموبايل
+# اسم التطبيق وحزمته المحدثة
 title = PYArabi
-
-# اسم الحزمة البرمجية (حروف صغيرة بدون مسافات)
 package.name = pyarabi
+package.domain = org.alazazi
 
-# نطاق الحزمة
-package.domain = org.pyarabi
-
-# مجلد الكود المصدري
+# مجلد الأكواد والامتدادات الداخلة في المشروع
 source.dir = .
+source.include_exts = py,ttf,png,jpg,jpeg,atlas,kv
 
-# الامتدادات المسموح بتضمينها داخل التطبيق (تشمل بايثون والخطوط)
-source.include_exts = py,png,jpg,kv,atlas,ttf
-
-# رقم الإصدار
+# إصدار التطبيق
 version = 0.1
 
-# المكتبات المطلوبة لتشغيل محرك PYعربي والخط العربي المتصل
-requirements = python3,kivy,arabic-reshaper,python-bidi
+# المكتبات المطلوبة لتشغيل الواجهة واللغة العربية
+requirements = python3,kivy==2.2.1,arabic-reshaper,python-bidi
 
-# اتجاه الشاشة (عمودي)
+# إعدادات الشاشة والأندرويد ونوع الملف الناتج (APK)
 orientation = portrait
-
-# ملء الشاشة (0 = إظهار شريط الإشعارات العلوي)
 fullscreen = 0
-
-# صلاحيات الأندرويد (الملفات، الإنترنت، التشغيل التلقائي، والفحص)
-android.permissions = INTERNET, READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE, RECEIVE_BOOT_COMPLETED, QUERY_ALL_PACKAGES, REQUEST_INSTALL_PACKAGES
-
-# إعدادات إصدار أندرويد و NDK المستقرة في Colab
+android.permissions = INTERNET
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
 android.accept_sdk_license = True
-
-# معماريات المعالجات المدعومة (لتعمل على جميع هواتف الأندرويد الحديثة والقديمة)
-android.archs = arm64-v8a, armeabi-v7a
-
-# السماح بالنسخ الاحتياطي
+android.archs = arm64-v8a
 android.allow_backup = True
+android.release_artifact = apk
 
 [buildozer]
 
-# مستوى تفاصيل سجل البناء (2 = عرض كامل التفاصيل)
+# مستوى السجل والسماح بالبناء السحابي
 log_level = 2
-
-# تعطيل تحذير العمل كـ root أثناء البناء في Google Colab
 warn_on_root = 0
-
-android.build_tools = 35.0.0
