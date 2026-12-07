@@ -1,23 +1,23 @@
-import os, glob
-from google.colab import files
+[app]
+title = PYArabi
+package.name = pyarabi
+package.domain = org.alazazi
+source.dir = .
+source.include_exts = py,ttf,png,jpg,jpeg,atlas,kv
+version = 0.1
+requirements = python3,kivy==2.2.1,arabic-reshaper,python-bidi
+orientation = portrait
+fullscreen = 0
+android.permissions = INTERNET
+android.api = 33
+android.minapi = 21
+android.ndk = 25b
+android.build_tools = 33.0.2
+android.accept_sdk_license = True
+android.archs = arm64-v8a
+android.allow_backup = True
+android.release_artifact = apk
 
-# 1. ربط مجلد /content/sdk بالمسار الافتراضي الذي يبحث فيه Buildozer
-os.makedirs("/root/.buildozer/android/platform", exist_ok=True)
-!rm -rf /root/.buildozer/android/platform/android-sdk /root/.buildozer/android/platform/android-ndk-r25b
-!ln -s /content/sdk /root/.buildozer/android/platform/android-sdk
-!ln -s /content/sdk/ndk/25.1.8937393 /root/.buildozer/android/platform/android-ndk-r25b
-
-# 2. تفعيل Java 17 وأداة aidl
-os.environ["JAVA_HOME"] = "/usr/lib/jvm/java-17-openjdk-amd64"
-os.environ["PATH"] = "/content/sdk/build-tools/33.0.2:" + os.environ["PATH"]
-
-# 3. تنظيف buildozer.spec من السطور الزائدة في آخر الملف وتشغيل البناء
-os.chdir("/content/PYARABI")
-!git checkout -- buildozer.spec
-!yes | buildozer -v android debug
-
-# 4. تحميل الـ APK فور انتهائه
-apks = glob.glob("/content/PYARABI/bin/*.apk")
-if apks:
-    print("SUCCESS! APK Ready:", apks[0])
-    files.download(apks[0])
+[buildozer]
+log_level = 2
+warn_on_root = 0
